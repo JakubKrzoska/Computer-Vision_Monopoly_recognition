@@ -22,3 +22,17 @@ def pick_board(contours, min_area, eps = 0.02):
     if cv.contourArea(approx) > min_area and len(approx) == 4:
       return approx.reshape(4, 2)
   return None
+
+def order_corners(corners):
+  by_y = corners[np.argsort(corners[:, 1])]
+  top, bottom = by_y[:2], by_y[2:]
+  tl, tr = top[np.argsort(top[:, 0])]
+  bl, br = bottom[np.argsort(bottom[:, 0])]
+  return np.array([tl, tr, br, bl])
+ 
+def warp_table(frame, corners, size=800, margin_x=400, margin_y=200):
+  dst = np.array([[margin_x, margin_y], [margin_x + size, margin_y],
+                  [margin_x + size, margin_y + size], [margin_x, margin_y + size]], dtype=np.float32)
+  H = cv.getPerspectiveTransform(order_corners(corners).astype(np.float32), dst)
+  warped = cv.warpPerspective(frame, H, (size + 2 * margin_x, size + 2 * margin_y))
+  return warped, H
