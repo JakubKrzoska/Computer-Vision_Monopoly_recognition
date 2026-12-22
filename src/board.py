@@ -64,3 +64,29 @@ def board_outline(H, size=800):
 
 def warp_board(frame, H, size=800):
   return cv.warpPerspective(frame, H, (size, size), flags=cv.WARP_INVERSE_MAP)
+
+class BoardTracker:
+  def __init__(self, template_kp, template_des, every=10):
+    self.template_kp, self.template_des, self.every = template_kp, template_des, every
+    self.H = None
+
+  def update(self, frame, idx):
+    if idx % self.every == 0 or self.H is None:
+      H = match_board(frame, self.template_kp, self.template_des)
+      if H is not None:
+        self.H = H
+    return self.H
+
+# ============== Krok 4 - Czysta plansza (mediana klatek) ==============
+
+def clean_board(video_paths, template_kp, template_des, n=7):
+  boards = []
+  for path in video_paths:
+    cap = cv.VideoCapture(str(path))
+    n_frames = int(cap.get(cv.CAP_PROP_FRAME_COUNT))
+    for idx in np.linspace(0.05, 0.95, n) * n_frames:
+      cap.set(cv.CAP_PROP_POS_FRAMES, int(idx))
+      _, frame = cap.read()
+      boards.append(warp_board(frame, match_board(frame, template_kp, template_des)))
+    cap.release()
+  return np.median(boards, axis=0).astype(np.uint8)
