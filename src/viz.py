@@ -53,9 +53,7 @@ def draw_box(img, box, H=None, color=(255, 255, 255), label=''):
 
 PAWN_COLORS = {'red': (0, 0, 255), 'green': (0, 255, 0)}
 
-def draw_pawns(img, pawns, houses, H=None):
-  for box in houses:
-    draw_box(img, box, H, (0, 150, 0), 'house')
+def draw_pawns(img, pawns, H=None):
   for name, box in pawns.items():
     draw_box(img, box, H, PAWN_COLORS[name], f'{name} {field_at(*box_center(box))}')
   return img

@@ -35,8 +35,7 @@ class PawnDetector:
     trees = [c for c in green if mean_hue(hsv, c) < PAWN_MAX_HUE]
     if trees:
       pawns['green'] = cv.boundingRect(max(trees, key=cv.contourArea))
-    houses = [cv.boundingRect(c) for c in green if cv.boundingRect(c) != pawns.get('green')]
-    return pawns, houses
+    return pawns
 
 def mean_hue(hsv, contour):
   mask = np.zeros(hsv.shape[:2], np.uint8)
