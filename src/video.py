@@ -28,6 +28,8 @@ def read_frame(path, frame_idx, size=FRAME_SIZE):
     raise ValueError(f'Cannot read frame {frame_idx} from {path}')
   return cv.resize(frame, size, interpolation=cv.INTER_AREA)
 
+# ============== Krok 1 - Pętla po klatkach i zapis wideo ==============
+
 def process_video(in_path, out_path, process_frame, step=1, out_size=FRAME_SIZE):
   cap = cv.VideoCapture(str(in_path))
   if not cap.isOpened():
