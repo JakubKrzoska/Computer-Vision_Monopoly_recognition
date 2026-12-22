@@ -1,5 +1,6 @@
 import cv2 as cv
 import numpy as np
+from src.video import sample_frames, median_frame
 
 def find_board(frame):
   gray = cv.cvtColor(frame, cv.COLOR_BGR2GRAY)
@@ -80,13 +81,6 @@ class BoardTracker:
 # ============== Krok 4 - Czysta plansza (mediana klatek) ==============
 
 def clean_board(video_paths, template_kp, template_des, n=7):
-  boards = []
-  for path in video_paths:
-    cap = cv.VideoCapture(str(path))
-    n_frames = int(cap.get(cv.CAP_PROP_FRAME_COUNT))
-    for idx in np.linspace(0.05, 0.95, n) * n_frames:
-      cap.set(cv.CAP_PROP_POS_FRAMES, int(idx))
-      _, frame = cap.read()
-      boards.append(warp_board(frame, match_board(frame, template_kp, template_des)))
-    cap.release()
-  return np.median(boards, axis=0).astype(np.uint8)
+  boards = [warp_board(frame, match_board(frame, template_kp, template_des))
+            for path in video_paths for frame in sample_frames(path, n)]
+  return median_frame(boards)
